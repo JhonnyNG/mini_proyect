@@ -1,0 +1,51 @@
+<div style="max-width: 700px; margin: 0 auto; padding: 2rem;">
+  <%= form_with(model: article, local: true) do |form| %>
+    <% if article.errors.any? %>
+      <div style="color: #721c24; background: #f8d7da; padding: 1rem; border-radius: 4px; margin-bottom: 1rem;">
+        <h4 style="margin: 0 0 0.5rem 0;"><%= pluralize(article.errors.count, "error") %> prohibieron guardar:</h4>
+        <ul style="margin: 0; padding-left: 20px;">
+          <% article.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div style="margin-bottom: 1.5rem;">
+      <%= form.label :title, "Título" %>
+      <%= form.text_field :title, style: "width: 100%; padding: 10px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px;" %>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <%= form.label :content, "Contenido" %>
+      <%= form.text_area :content, rows: 10, style: "width: 100%; padding: 10px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px;" %>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <%= form.label :image, "Imagen (opcional)" %>
+      <%= form.file_field :image, accept: 'image/png,image/gif,image/jpeg', style: "width: 100%; padding: 10px; border: 1px solid #e0e0e0; border-radius: 8px;" %>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <%= form.label :tag_names, "Tags (separadas por coma)" %>
+      <%= form.text_field :tag_names, placeholder: "rails, desarrollo, tutorial", style: "width: 100%; padding: 10px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px;" %>
+    </div>
+
+    <%# La sección del checkbox :published fue ELIMINADA %>
+
+    <div style="display: flex; gap: 15px; margin-top: 2rem;">
+      
+      <%# Botón Principal: Publicar artículo (Envía 'commit' con valor "Publicar Artículo") %>
+      <%= form.submit "Publicar Artículo", 
+          name: 'commit', value: 'Publicar Artículo', 
+          style: "background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;" %>
+
+      <%# Botón Secundario: Guardar como borrador (Envía 'commit' con valor "Guardar Borrador") %>
+      <%= form.submit "Guardar Borrador", 
+          name: 'commit', value: 'Guardar Borrador',
+          style: "background: #ffc107; color: #333; padding: 10px 20px; border: 1px solid #ffc107; border-radius: 8px; cursor: pointer; font-weight: 600;" %>
+
+      <%= link_to "Cancelar", articles_path, style: "padding: 10px 20px; border: 1px solid #e0e0e0; border-radius: 8px; text-decoration: none; color: #333;" %>
+    </div>
+  <% end %>
+</div>

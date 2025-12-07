@@ -1,0 +1,81 @@
+<div style="padding: 2rem; max-width: 900px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="margin: 0;">Artículos del Blog</h1>
+    <% if user_signed_in? %>
+      <%= link_to "Nuevo Artículo", new_article_path, style: "background: #007bff; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;" %>
+    <% end %>
+  </div>
+
+  <!-- Búsqueda -->
+  <div style="background: #f5f5f5; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+    <%= form_tag articles_path, method: :get, local: true do %>
+      <div style="display: flex; gap: 10px;">
+        <%= text_field_tag :q, params[:q], placeholder: "Buscar por título o contenido...", style: "flex: 1; padding: 10px; border: 1px solid #e0e0e0; border-radius: 8px;" %>
+        <%= submit_tag "Buscar", style: "background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;" %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Artículos -->
+  <div id="articles">
+    <% if @articles.any? %>
+      <% @articles.each do |article| %>
+        <div style="background: white; border: 1px solid #e0e0e0; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div style="flex: 1;">
+              <h2 style="margin: 0 0 0.5rem 0;">
+                <%= link_to article.title, article, style: "color: #007bff; text-decoration: none;" %>
+              </h2>
+
+              <!-- Tags -->
+              <% if article.tags.any? %>
+                <div style="margin-bottom: 0.5rem;">
+                  <% article.tags.each do |tag| %>
+                    <span style="background: #e8f0fe; color: #1967d2; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-right: 5px;">
+                      <%= tag.name %>
+                    </span>
+                  <% end %>
+                </div>
+              <% end %>
+
+              <p style="color: #666; margin: 0.5rem 0;">
+                <%= truncate(article.content, length: 150) %>
+              </p>
+
+              <small style="color: #999;">
+                <%= article.user.email %> • <%= article.created_at.strftime("%d/%m/%Y a las %H:%M") %>
+                <% if article.published? %>
+                  <span style="background: #d4edda; color: #155724; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Publicado</span>
+                <% else %>
+                  <span style="background: #fff3cd; color: #856404; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Borrador</span>
+                <% end %>
+              </small>
+            </div>
+
+            <!-- Acciones -->
+            <div style="margin-left: 1rem;">
+              <%= link_to "Ver", article, style: "color: #007bff; text-decoration: none; margin-right: 10px;" %>
+
+              <% if can? :update, article %>
+                <%= link_to "Editar", edit_article_path(article), style: "color: #007bff; text-decoration: none; margin-right: 10px;" %>
+              <% end %>
+
+              <% if can? :destroy, article %>
+                <%= link_to "Eliminar", article,
+                      data: { turbo_method: :delete, turbo_confirm: "¿Estás seguro?" },
+                      style: "color: #dc3545; text-decoration: none;" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Paginación -->
+      <div style="text-align: center; margin: 2rem 0;">
+        <%= paginate @articles %>
+      </div>
+    <% else %>
+      <p style="text-align: center; color: #999;">No hay artículos publicados.</p>
+    <% end %>
+  </div>
+</div>

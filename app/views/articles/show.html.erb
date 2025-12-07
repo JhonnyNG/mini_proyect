@@ -1,0 +1,112 @@
+<div style="max-width: 800px; margin: 0 auto; padding: 2rem;">
+  <div style="background: white; border-radius: 8px; padding: 2rem;">
+    
+    <!-- Encabezado -->
+    <h1 style="margin: 0 0 1rem 0;"><%= @article.title %></h1>
+    
+    <!-- Metadata -->
+    <div style="color: #999; font-size: 14px; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #e0e0e0;">
+      <%= @article.user.email %> • <%= @article.created_at.strftime("%d/%m/%Y a las %H:%M") %>
+      <% if @article.published? %>
+        <span style="background: #d4edda; color: #155724; padding: 2px 6px; border-radius: 3px; font-weight: 600; margin-left: 10px;">Publicado</span>
+      <% else %>
+        <span style="background: #fff3cd; color: #856404; padding: 2px 6px; border-radius: 3px; font-weight: 600; margin-left: 10px;">Borrador</span>
+      <% end %>
+    </div>
+
+    <!-- Imagen -->
+    <% if @article.image.attached? %>
+      <div style="margin-bottom: 1.5rem;">
+        <%= image_tag @article.image, style: "max-width: 100%; height: auto; border-radius: 8px;" %>
+      </div>
+    <% end %>
+
+    <!-- Tags -->
+    <% if @article.tags.any? %>
+      <div style="margin-bottom: 1.5rem;">
+        <% @article.tags.each do |tag| %>
+          <span style="background: #e8f0fe; color: #1967d2; padding: 6px 12px; border-radius: 20px; font-size: 13px; margin-right: 8px; display: inline-block;">
+            #<%= tag.name %>
+          </span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- Contenido -->
+    <div style="margin: 2rem 0; line-height: 1.8; font-size: 15px;">
+      <%= simple_format(@article.content) %>
+    </div>
+
+    <!-- Acciones del artículo -->
+    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e0e0e0;">
+      <%= link_to "← Volver", articles_path, style: "color: #007bff; text-decoration: none; margin-right: 15px;" %>
+
+      <% if can? :update, @article %>
+        <%= link_to "Editar", edit_article_path(@article), style: "color: #007bff; text-decoration: none; margin-right: 15px;" %>
+      <% end %>
+
+      <% if can? :destroy, @article %>
+        <%= link_to "Eliminar", @article,
+              data: { turbo_method: :delete, turbo_confirm: "¿Estás seguro?" },
+              style: "color: #dc3545; text-decoration: none; margin-right: 15px;" %>
+      <% end %>
+
+      <!-- Solo botón Publicar para borradores -->
+      <% if !@article.published? && can?(:update, @article) %>
+        <%= button_to "Publicar", publish_article_path(@article), method: :patch, style: "background: #28a745; color: white; padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;" %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Comentarios -->
+  <div style="margin-top: 3rem;">
+    <h2 style="font-size: 20px; margin-bottom: 1.5rem;">Comentarios (<%= @comments.count %>)</h2>
+
+    <!-- Formulario de nuevo comentario -->
+    <% if user_signed_in? %>
+      <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+        <%= form_with(model: [@article, @comment], local: true) do |form| %>
+          <div style="margin-bottom: 1rem;">
+            <%= form.text_area :content, placeholder: "Escribe tu comentario...", rows: 4, style: "width: 100%; padding: 10px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px;" %>
+          </div>
+          <% if @comment.errors.any? %>
+            <div style="color: #dc3545; font-size: 13px; margin-bottom: 1rem;">
+              <%= @comment.errors.full_messages.join(", ") %>
+            </div>
+          <% end %>
+          <%= form.submit "Comentar", style: "background: #007bff; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;" %>
+        <% end %>
+      </div>
+    <% else %>
+      <div style="background: #e8f4f8; padding: 1rem; border-radius: 8px; margin-bottom: 2rem; text-align: center;">
+        <%= link_to "Inicia sesión", user_session_path, style: "color: #007bff; font-weight: 600;" %> para comentar
+      </div>
+    <% end %>
+
+    <!-- Lista de comentarios -->
+    <% if @comments.any? %>
+      <% @comments.each do |comment| %>
+        <div style="background: white; border: 1px solid #e0e0e0; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div style="flex: 1;">
+              <strong><%= comment.user.email %></strong>
+              <small style="color: #999; margin-left: 10px;">
+                <%= time_ago_in_words(comment.created_at) %> atrás
+              </small>
+            </div>
+            <% if can? :destroy, comment %>
+              <%= link_to "Eliminar", article_comment_path(@article, comment),
+                    data: { turbo_method: :delete, turbo_confirm: "¿Estás seguro?" },
+                    style: "color: #dc3545; text-decoration: none; font-size: 13px;" %>
+            <% end %>
+          </div>
+          <p style="margin: 0.5rem 0 0 0; line-height: 1.6;">
+            <%= simple_format(comment.content) %>
+          </p>
+        </div>
+      <% end %>
+    <% else %>
+      <p style="text-align: center; color: #999;">Sin comentarios aún.</p>
+    <% end %>
+  </div>
+</div>

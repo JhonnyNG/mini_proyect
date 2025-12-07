@@ -1,0 +1,94 @@
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f5f5f5; padding: 20px;">
+  <div style="background: white; padding: 3rem 2.5rem; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); width: 100%; max-width: 400px;">
+    
+    <!-- Header con tabs -->
+    <div style="display: flex; margin-bottom: 2.5rem; border-bottom: 1px solid #e0e0e0;">
+      <div style="flex: 1; text-align: center; padding-bottom: 15px; border-bottom: 3px solid #007bff; cursor: pointer;">
+        <span style="color: #007bff; font-weight: 600; font-size: 14px;">Sign in</span>
+      </div>
+      <div style="flex: 1; text-align: center; padding-bottom: 15px; cursor: pointer;">
+        <%= link_to "Register", new_user_registration_path, style: "color: #999; text-decoration: none; font-weight: 600; font-size: 14px;" %>
+      </div>
+    </div>
+
+    <!-- Icono de usuario -->
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div style="width: 80px; height: 80px; background: #f0f0f0; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+        <svg width="45" height="45" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+      
+      <div style="margin-bottom: 1.5rem;">
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", 
+            placeholder: "Correo electrónico o usuario",
+            style: "width: 100%; padding: 14px 16px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px; background: #f8f8f8; box-sizing: border-box; transition: all 0.3s; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto;" %>
+      </div>
+
+      <div style="margin-bottom: 1.5rem; position: relative;">
+        <%= f.password_field :password, autocomplete: "current-password",
+            placeholder: "Contraseña",
+            style: "width: 100%; padding: 14px 16px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px; background: #f8f8f8; box-sizing: border-box; transition: all 0.3s; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto;" %>
+        <% if devise_mapping.recoverable? %>
+          <div style="text-align: right; margin-top: 8px;">
+            <%= link_to "¿Olvidaste tu contraseña?", new_password_path(resource_name),
+                style: "color: #999; text-decoration: none; font-size: 13px; transition: color 0.3s;" %>
+          </div>
+        <% end %>
+      </div>
+
+      <% if devise_mapping.rememberable? %>
+        <div style="margin-bottom: 2rem; display: flex; align-items: center;">
+          <%= f.check_box :remember_me, style: "cursor: pointer; width: 16px; height: 16px; accent-color: #007bff;" %>
+          <%= f.label :remember_me, "Recuérdame", style: "margin-left: 8px; cursor: pointer; color: #666; font-size: 13px;" %>
+        </div>
+      <% end %>
+
+      <div style="margin-bottom: 1rem;">
+        <%= f.submit "Iniciar Sesión", 
+            style: "width: 100%; padding: 14px; background: #007bff; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto;" %>
+      </div>
+    <% end %>
+
+    <!-- Footer con enlace a registro -->
+    <div style="text-align: center; color: #999; font-size: 13px;">
+      ¿No tienes cuenta? 
+      <%= link_to "Registrarse", new_user_registration_path,
+          style: "color: #007bff; text-decoration: none; font-weight: 600; margin-left: 4px;" %>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  input[type="email"]:focus,
+  input[type="password"]:focus {
+    outline: none;
+    border-color: #007bff !important;
+    background: white !important;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+  }
+
+  input[type="submit"]:hover {
+    background: #0056b3 !important;
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+  }
+
+  a:hover {
+    color: #0056b3 !important;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+</style>
